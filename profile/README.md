@@ -8,9 +8,13 @@ hecate is a modular, contract-first framework for building HTTP APIs in
 libraries: one version number, one set of conventions, one vocabulary and one
 command-line tool, from the Lua toolchain to the database driver.
 
-> **Status: specification stage.** The design is written and the foundation package
-> (`hecate-core`) is being implemented. No release is usable in production yet.
-> Design feedback is as welcome as code.
+> **Status: early implementation.** The foundations are written and tested in CI on
+> Linux, macOS and Windows: the object model, the asynchronous runtime, networking with
+> TLS, JSON, logging, the HTTP server and client, the router, schemas, configuration, the
+> container, the application kernel, OpenAPI contracts, the test framework, the
+> documentation generator and the `hecate` command-line tool. The first release, `0.1.0`,
+> is out. Data access (`sql`, `query`, `redis`, the database drivers, the ORM) is the
+> work in progress, and the API is not frozen yet. Design feedback is as welcome as code.
 
 ## What it is
 
@@ -35,8 +39,8 @@ return health
 
 Handlers read like sequential code. I/O suspends the current coroutine on a libuv
 reactor, and explicit primitives (`fork`, `join`, `select`, `deadline`) are there when
-you want concurrency on purpose. *The example is illustrative: names are settled by the
-specifications.*
+you want concurrency on purpose. *The example is illustrative: the guide on the website
+shows tested code.*
 
 The principles, in short:
 
@@ -56,6 +60,7 @@ All development happens in one monorepo:
 
 | You want to… | Go to |
 |---|---|
+| Read the guide and the reference | [hecate.theandre.dev](https://hecate.theandre.dev) (provisional domain) |
 | Understand the goals and non-goals | [`docs/vision.md`](https://github.com/hecate-framework/hecate/blob/main/docs/vision.md) |
 | See what using hecate will feel like | [`docs/developer-experience.md`](https://github.com/hecate-framework/hecate/blob/main/docs/developer-experience.md) |
 | Learn the vocabulary | [`docs/glossary.md`](https://github.com/hecate-framework/hecate/blob/main/docs/glossary.md) |
@@ -73,17 +78,18 @@ All development happens in one monorepo:
 ## The packages
 
 Each package is a LuaRocks rock. All share one version and require Lua 5.5. The
-`hecate` rock pulls in the standard edition in one dependency.
+`hecate` rock pulls in the standard edition in one dependency. The live status of every
+package is in [`packages/README.md`](https://github.com/hecate-framework/hecate/blob/main/packages/README.md).
 
-| Layer | Packages |
-|---|---|
-| Foundation | `core` |
-| Runtime | `reactor` · `net` · `json` · `log` |
-| Protocol | `http` · `router` · `schema` |
-| Framework | `config` · `container` · `kernel` · `openapi` |
-| Data | `sql` · `query` · `postgresql` · `mysql` · `sqlite` · `redis` · `migration` · `orm` |
-| Tooling | `cli` · `test` · `doc` |
-| Planned | `websocket` · `security` · `template` · `mongodb` · `sqlserver` |
+| Layer | Implemented (alpha) | Specified or planned |
+|---|---|---|
+| Foundation | `core` · `unicode` · `unicode-data` | |
+| Runtime | `reactor` · `net` · `json` · `log` | |
+| Protocol | `http` · `router` · `schema` | `websocket` |
+| Framework | `config` · `container` · `kernel` · `openapi` | `security` · `template` |
+| Data | `redis` | `sql` · `query` · `postgresql` · `mysql` · `sqlite` · `migration` · `orm` · `mongodb` · `sqlserver` |
+| Tooling | `cli` (in progress) · `test` · `doc` · `actions` (GitHub Actions, no Lua) | |
+| Meta | `hecate` (the standard edition in one dependency) | |
 
 Repositories named `hecate-<package>` are **read-only mirrors** of the monorepo,
 published so that each rock can be built and browsed on its own. Pull requests
